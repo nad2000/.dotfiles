@@ -1,3 +1,4 @@
+# man sxhkd
 # To capture the keys use: xev | awk -F'[ )]+' '/^KeyPress/ { a[NR+2] } NR in a { printf "%-3s %s\n", $5, $8 }'
 # Basic binds
 super + Return
@@ -42,14 +43,16 @@ super + b
 	$BROWSER
 super + shift + b
   blueman-manager
+super + {l, L}
+  slock
 alt + ctrl + {l, L}
 	slock
 alt + ctrl + {w, W}
 	DISPLAY=:0 feh -z --bg-scale $HOME/.wallpapers
 
 # The list of layouts: localectl list-x11-keymap-layouts
-super + shift + {l, L}
-  setxkbmap lv apostrophe ; pkill -SIGUSR1 dwm_status
+# super + shift + {l, L}
+#   setxkbmap lv apostrophe ; pkill -SIGUSR1 dwm_status
 super + shift + {r, R}
   setxkbmap -variant phonetic_winkeys ru ; pkill -SIGUSR1 dwm_status
 super + shift + {e, E}

@@ -153,6 +153,9 @@ if not is_view then
   vim.g.syntastic_check_on_open = 1
   vim.g.syntastic_check_on_wq = 0
 
+  -- Goose
+  Plug 'azorng/goose.nvim'
+
   --
   -- HTML
   Plug 'alvan/vim-closetag'
@@ -185,7 +188,7 @@ Plug 'junegunn/goyo.vim'
 -- Makrddonw support:
 Plug('iamcco/markdown-preview.nvim', { ['do'] = 'cd app && npx --yes yarn install' })
 -- Plug 'brianhuster/live-preview.nvim'
--- Plug 'MeanderingProgrammer/render-markdown.nvim:'
+Plug 'MeanderingProgrammer/render-markdown.nvim'
 vim.call('plug#end')
 
 -- 1. Initialize Mason to automatically manage clangd
@@ -255,6 +258,74 @@ require('conform').setup({
     timeout_ms = 500,
     lsp_fallback = true,
   },
+})
+
+-- Default configuration with all available options
+require('goose').setup({
+  prefered_picker = nil,                     -- 'telescope', 'fzf', 'mini.pick', 'snacks', if nil, it will use the best available picker
+  default_global_keymaps = true,             -- If false, disables all default global keymaps
+  keymap = {
+    global = {
+      toggle = '<leader>gg',                 -- Open goose. Close if opened
+      open_input = '<leader>gi',             -- Opens and focuses on input window on insert mode
+      open_input_new_session = '<leader>gI', -- Opens and focuses on input window on insert mode. Creates a new session
+      open_output = '<leader>go',            -- Opens and focuses on output window
+      toggle_focus = '<leader>gt',           -- Toggle focus between goose and last window
+      close = '<leader>gq',                  -- Close UI windows
+      toggle_fullscreen = '<leader>gf',      -- Toggle between normal and fullscreen mode
+      select_session = '<leader>gs',         -- Select and load a goose session
+      goose_mode_chat = '<leader>gmc',       -- Set goose mode to `chat`. (Tool calling disabled. No editor context besides selections)
+      goose_mode_auto = '<leader>gma',       -- Set goose mode to `auto`. (Default mode with full agent capabilities)
+      goose_mode_approve = '<leader>gmp',    -- Set goose mode to `approve`. (Manual approval for all tool usage)
+      goose_mode_smart_approve = '<leader>gms', -- Set goose mode to `smart_approve`. (Risk-based tool usage approval)
+      configure_provider = '<leader>gp',     -- Quick provider and model switch from predefined list
+      open_config = '<leader>g.',            -- Open goose config file
+      inspect_session = '<leader>g?',        -- Inspect current session as JSON
+      diff_open = '<leader>gd',              -- Opens a diff tab of a modified file since the last goose prompt
+      diff_next = '<leader>g]',              -- Navigate to next file diff
+      diff_prev = '<leader>g[',              -- Navigate to previous file diff
+      diff_close = '<leader>gc',             -- Close diff view tab and return to normal editing
+      diff_revert_all = '<leader>gra',       -- Revert all file changes since the last goose prompt
+      diff_revert_this = '<leader>grt',      -- Revert current file changes since the last goose prompt
+    },
+    window = {
+      submit = '<cr>',                     -- Submit prompt (normal mode)
+      submit_insert = '<cr>',              -- Submit prompt (insert mode)
+      close = '<esc>',                     -- Close UI windows
+      stop = '<C-c>',                      -- Stop goose while it is running
+      next_message = ']]',                 -- Navigate to next message in the conversation
+      prev_message = '[[',                 -- Navigate to previous message in the conversation
+      mention_file = '@',                  -- Pick a file and add to context. See File Mentions section
+      toggle_pane = '<tab>',               -- Toggle between input and output panes
+      prev_prompt_history = '<up>',        -- Navigate to previous prompt in history
+      next_prompt_history = '<down>'       -- Navigate to next prompt in history
+    }
+  },
+  ui = {
+    window_type = "float",                 -- float|split
+    window_width = 0.35,                   -- Width as percentage of editor width
+    input_height = 0.15,                   -- Input height as percentage of window height
+    fullscreen = false,                    -- Start in fullscreen mode (default: false)
+    layout = "right",                      -- right|left|center (float window only)
+    floating_height = 0.8,                 -- Height as percentage of editor height for "center" layout
+    display_model = true,                  -- Display model name on top winbar
+    display_goose_mode = false             -- Display mode on top winbar: auto|chat|approve|smart_approve
+  },
+  providers = {
+    --[[
+    Define available providers and their models for quick model switching
+    anthropic|azure|bedrock|databricks|google|groq|ollama|openai|openrouter
+    Example:
+    openrouter = {
+      "anthropic/claude-3.5-sonnet",
+      "openai/gpt-4.1",
+    },
+    ollama = {
+      "cogito:14b"
+    }
+    --]]
+  },
+  system_instructions = ""    -- Provide additional system instructions to customize the agent's behavior
 })
 
 vim.g.atags_build_commands_list = {
@@ -378,7 +449,7 @@ augroup FileTypes
   au BufNewFile,BufRead Jenkinsfile setf groovy
   au BufNewFile,BufRead *.slide call SetVimPresentationMode()
   au FileType html setl sw=2 sts=2 et | command HtmlBeautify :%!html-beautify --indent-size 2 --wrap-line-length 0 --unformatted pre,code,span --extra-liners pre,code,span --indent-with-tabs=false --preserve-newlines=true --max-preserve-newlines=10 --brace-style=collapse --end-with-newline --indent-inner-html=true --indent-scripts=normal --space-in-empty-paren=true --space-in-tag=true --wrap-attributes=auto --wrap-attributes-indent-size=2 --e4x=false --jslint-happy=false --keep-array-indentation=false --break-chained-methods=false --comma-first=false --operator-position=before-newline --indent-level=2 --indent-char=' ' --extra-liners=pre,code,span | command Paginate %s/\ \{10,\}\(\d\+\)\S*$/<!-- Page: \1 -->\r<a id="page-\1" title="Page \1"><\/a>\r<span role="doc-pagebreak" id="pg\1" aria-label="\1" title="Page \1" \/>\r<span xml:id="page\1" epub:type="pagebreak" aria-label="\1" title="Page \1" \/>/ | command BreakIntoParagraphs %s/^  /<\/p>\r\r<p>\r    /gc
-  au FileType jinja,html setl sw=2 sts=2 et | vmap <Leader>i S<i> | vmap <Leader>b S<b> | vmap <Leader>u S<u> | nmap <Leader>i ysiw<i> | nmap <Leader>b ysiw<b> | nmap <Leader>u ysiw<u>
+  au FileType jinja,html,xhtml setl sw=2 sts=2 et | vmap <Leader>i S<i> | vmap <Leader>b S<b> | vmap <Leader>u S<u> | nmap <Leader>i ysiw<i> | nmap <Leader>b ysiw<b> | nmap <Leader>u ysiw<u>
   au Filetype python set ts=8 sts=4 sw=4 sr et ai | iabbrev <buffer> iff if:<esc>i
   au Filetype python nnoremap <LocalLeader>i :!isort %<CR><CR>  " Import re-sorting (https://github.com/timothycrosley/isort)
   au FileType python nnoremap <LocalLeader>= :0,$!yapf<CR>  " Code formating with YAPF (https://github.com/google/yapf)

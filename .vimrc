@@ -140,7 +140,7 @@ Plug 'OmniSharp/omnisharp-vim'
 " HTML
 Plug 'alvan/vim-closetag'
 "Plug 'hiphish/jinja.vim'
-"Plug 'https://gitlab.com/HiPhish/jinja.vim.git' 
+"Plug 'https://gitlab.com/HiPhish/jinja.vim.git'
 "Plug  'lepture/vim-jinja'  " Jinja2 template support
 Plug 'hansemschnokeloch/vim-jinja'
 "Plug 'vim-scripts/matchit.zip'
@@ -360,7 +360,7 @@ augroup FileTypes
   au BufNewFile,BufRead *.slide call SetVimPresentationMode()
 
   au FileType html setl sw=2 sts=2 et
-  au FileType jinja,html setl sw=2 sts=2 et | vmap <Leader>i S<i> | vmap <Leader>b S<b> | vmap <Leader>u S<u> | nmap <Leader>i ysiw<i> | nmap <Leader>b ysiw<b> | nmap <Leader>u ysiw<u>
+  au FileType jinja,html,xhtml setl sw=2 sts=2 et | vmap <Leader>i S<i> | vmap <Leader>b S<b> | vmap <Leader>u S<u> | nmap <Leader>i ysiw<i> | nmap <Leader>b ysiw<b> | nmap <Leader>u ysiw<u>
   au Filetype python set ts=8 sts=4 sw=4 sr et ai | iabbrev <buffer> iff if:<esc>i
   au Filetype python nnoremap <LocalLeader>i :!isort %<CR><CR>  " Import re-sorting (https://github.com/timothycrosley/isort)
   au FileType python nnoremap <LocalLeader>= :0,$!yapf<CR>  " Code formating with YAPF (https://github.com/google/yapf)

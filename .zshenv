@@ -87,6 +87,11 @@ if [ -d ~/.local/go -a -z "$GOPATH" ] ; then
 	export GOPATH=$HOME/go
 	export PATH=$PATH:$GOROOT/bin:$GOPATH/bin
 fi
+if [ -d ~/go/bin -a -z "$GOPATH" ] ; then
+	export GOROOT=$HOME/go
+	export GOPATH=$HOME/go
+	export PATH=$PATH:$GOROOT/bin:$GOPATH/bin
+fi
 
 # Adds `~/.local/bin` to $PATH
 export PATH="$PATH:$(du "$HOME/.local/bin/" | cut -f2 | tr '\n' ':' | sed 's/:*$//')"
