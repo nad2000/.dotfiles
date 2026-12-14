@@ -3,7 +3,7 @@
 # this file is run when calling startx
 #
 # user init scripts and settings
-[ -r /etc/X11/xinit/.Xresources ] && xrdb -merge /etc/X11/xinit/.Xresources 
+[ -r /etc/X11/xinit/.Xresources ] && xrdb -merge /etc/X11/xinit/.Xresources
 [ -r /etc/X11/xinit/.Xmodmap ] && xmodmap /etc/X11/xinit/.Xmodmap
 [ -r ~/.Xresources ] && xrdb -merge ~/.Xresources
 [ -r ~/.Xmodmap ] && xmodmap ~/.Xmodmap
@@ -32,6 +32,10 @@ export XIM_PROGRAM=/usr/bin/fcitx5
 # # xterm -geometry 80x50+494+51 &
 # # xterm -geometry 80x20+494-0 &
 # # exec xterm -geometry 80x66+0+0 -name login
+
+# persistent setting of the keyboard layout:
+sudo localectl set-x11-keymap "us,ru,lv" "" ",phonetic_winkeys,apostrophe" grp:win_space_toggle
+# OR: setxkbmap -layout "us,ru,lv" -variant ",phonetic_winkeys,apostrophe" -option -option grp:win_space_toggle
 
 xcompmgr &
 # launch the session, commands below this line will be ignored
