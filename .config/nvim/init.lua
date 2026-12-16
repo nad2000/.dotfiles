@@ -254,11 +254,41 @@ require('conform').setup({
     c = { "clang-format" },
     cpp = { "clang-format" },
   },
+  --[[ 
   format_on_save = {
     timeout_ms = 500,
     lsp_fallback = true,
-  },
+  }, 
+  --]]
+  format_on_save = function(bufnr)
+    -- Skip formatting if disabled globally or for this specific buffer
+    if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then
+      return
+    end
+
+    -- Optional: Always skip auto-formatting for C/C++ files
+    local ignore_filetypes = { c = true, cpp = true }
+    if ignore_filetypes[vim.bo[bufnr].filetype] then
+      return
+    end
+
+    return { timeout_ms = 500, lsp_format = "fallback" }
+  end,
 })
+vim.api.nvim_create_user_command("FormatDisable", function(args)
+  if args.bang then
+    -- :FormatDisable! disables globally
+    vim.g.disable_autoformat = true
+  else
+    -- :FormatDisable disables for the current buffer only
+    vim.b.disable_autoformat = true
+  end
+end, { desc = "Disable autoformat-on-save", bang = true })
+
+vim.api.nvim_create_user_command("FormatEnable", function()
+  vim.b.disable_autoformat = false
+  vim.g.disable_autoformat = false
+end, { desc = "Re-enable autoformat-on-save" })
 
 -- Default configuration with all available options
 require('goose').setup({
