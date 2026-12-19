@@ -146,12 +146,15 @@ if not is_view then
   Plug('psf/black', { tag = '19.10b0' })
   vim.g.black_linelength = 99
 
+
   -- Python syntax checking
   vim.g.syntastic_python_checkers = {'flake8'}
   vim.g.syntastic_always_populate_loc_list = 0
   vim.g.syntastic_auto_loc_list = 0
   vim.g.syntastic_check_on_open = 1
   vim.g.syntastic_check_on_wq = 0
+  -- Disable Syntastic for Java
+  vim.g.syntastic_ignore_files = { '\\.java$' }
 
   -- Goose
   Plug 'azorng/goose.nvim'
@@ -189,7 +192,50 @@ Plug 'junegunn/goyo.vim'
 Plug('iamcco/markdown-preview.nvim', { ['do'] = 'cd app && npx --yes yarn install' })
 -- Plug 'brianhuster/live-preview.nvim'
 Plug 'MeanderingProgrammer/render-markdown.nvim'
+
+-- Jave 
+Plug  'mfussenegger/nvim-jdtls'
 vim.call('plug#end')
+
+-- Enable built-in regex syntax highlighting (replaces Tree-sitter)
+vim.cmd('syntax enable')
+vim.cmd('filetype plugin indent on')
+local capabilities = require('cmp_nvim_lsp').default_capabilities()
+
+-- Configure jdtls with a unique workspace directory per praoject
+vim.lsp.config('jdtls', {
+  cmd = { 'jdtls' },
+  root_markers = { 'gradlew', 'settings.gradle', 'settings.gradle.kts', 'pom.xml', '.git' },
+  on_attach = function(client, bufnr)
+    client.server_capabilities.documentFormattingProvider = false
+    client.server_capabilities.documentRangeFormattingProvider = false
+    client.server_capabilities.documentOnTypeFormattingProvider = nil
+  end,
+  settings = {
+    java = {
+      configuration = {
+        saveActions = {
+          organizeImports = false,
+        },
+        format = {
+          enabled = false,
+        },
+        runtimes = {
+          {
+            name = 'JavaSE-27',
+            path = '/usr/lib/jvm/java-27-openjdk',
+            default = true,
+          },
+        },
+      },
+      imports = {
+        gradle = { enabled = true },
+      },
+    },
+  },
+})
+
+vim.lsp.enable('jdtls')
 
 -- 1. Initialize Mason to automatically manage clangd
 require('mason').setup()
@@ -253,6 +299,7 @@ require('conform').setup({
   formatters_by_ft = {
     c = { "clang-format" },
     cpp = { "clang-format" },
+    java = { "clang-format" },
   },
   --[[ 
   format_on_save = {
@@ -261,13 +308,14 @@ require('conform').setup({
   }, 
   --]]
   format_on_save = function(bufnr)
+    --
     -- Skip formatting if disabled globally or for this specific buffer
     if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then
       return
     end
 
     -- Optional: Always skip auto-formatting for C/C++ files
-    local ignore_filetypes = { c = true, cpp = true }
+    local ignore_filetypes = { c = true, cpp = true, java = false }
     if ignore_filetypes[vim.bo[bufnr].filetype] then
       return
     end
@@ -290,74 +338,6 @@ vim.api.nvim_create_user_command("FormatEnable", function()
   vim.g.disable_autoformat = false
 end, { desc = "Re-enable autoformat-on-save" })
 
--- Default configuration with all available options
-require('goose').setup({
-  prefered_picker = nil,                     -- 'telescope', 'fzf', 'mini.pick', 'snacks', if nil, it will use the best available picker
-  default_global_keymaps = true,             -- If false, disables all default global keymaps
-  keymap = {
-    global = {
-      toggle = '<leader>gg',                 -- Open goose. Close if opened
-      open_input = '<leader>gi',             -- Opens and focuses on input window on insert mode
-      open_input_new_session = '<leader>gI', -- Opens and focuses on input window on insert mode. Creates a new session
-      open_output = '<leader>go',            -- Opens and focuses on output window
-      toggle_focus = '<leader>gt',           -- Toggle focus between goose and last window
-      close = '<leader>gq',                  -- Close UI windows
-      toggle_fullscreen = '<leader>gf',      -- Toggle between normal and fullscreen mode
-      select_session = '<leader>gs',         -- Select and load a goose session
-      goose_mode_chat = '<leader>gmc',       -- Set goose mode to `chat`. (Tool calling disabled. No editor context besides selections)
-      goose_mode_auto = '<leader>gma',       -- Set goose mode to `auto`. (Default mode with full agent capabilities)
-      goose_mode_approve = '<leader>gmp',    -- Set goose mode to `approve`. (Manual approval for all tool usage)
-      goose_mode_smart_approve = '<leader>gms', -- Set goose mode to `smart_approve`. (Risk-based tool usage approval)
-      configure_provider = '<leader>gp',     -- Quick provider and model switch from predefined list
-      open_config = '<leader>g.',            -- Open goose config file
-      inspect_session = '<leader>g?',        -- Inspect current session as JSON
-      diff_open = '<leader>gd',              -- Opens a diff tab of a modified file since the last goose prompt
-      diff_next = '<leader>g]',              -- Navigate to next file diff
-      diff_prev = '<leader>g[',              -- Navigate to previous file diff
-      diff_close = '<leader>gc',             -- Close diff view tab and return to normal editing
-      diff_revert_all = '<leader>gra',       -- Revert all file changes since the last goose prompt
-      diff_revert_this = '<leader>grt',      -- Revert current file changes since the last goose prompt
-    },
-    window = {
-      submit = '<cr>',                     -- Submit prompt (normal mode)
-      submit_insert = '<cr>',              -- Submit prompt (insert mode)
-      close = '<esc>',                     -- Close UI windows
-      stop = '<C-c>',                      -- Stop goose while it is running
-      next_message = ']]',                 -- Navigate to next message in the conversation
-      prev_message = '[[',                 -- Navigate to previous message in the conversation
-      mention_file = '@',                  -- Pick a file and add to context. See File Mentions section
-      toggle_pane = '<tab>',               -- Toggle between input and output panes
-      prev_prompt_history = '<up>',        -- Navigate to previous prompt in history
-      next_prompt_history = '<down>'       -- Navigate to next prompt in history
-    }
-  },
-  ui = {
-    window_type = "float",                 -- float|split
-    window_width = 0.35,                   -- Width as percentage of editor width
-    input_height = 0.15,                   -- Input height as percentage of window height
-    fullscreen = false,                    -- Start in fullscreen mode (default: false)
-    layout = "right",                      -- right|left|center (float window only)
-    floating_height = 0.8,                 -- Height as percentage of editor height for "center" layout
-    display_model = true,                  -- Display model name on top winbar
-    display_goose_mode = false             -- Display mode on top winbar: auto|chat|approve|smart_approve
-  },
-  providers = {
-    --[[
-    Define available providers and their models for quick model switching
-    anthropic|azure|bedrock|databricks|google|groq|ollama|openai|openrouter
-    Example:
-    openrouter = {
-      "anthropic/claude-3.5-sonnet",
-      "openai/gpt-4.1",
-    },
-    ollama = {
-      "cogito:14b"
-    }
-    --]]
-  },
-  system_instructions = ""    -- Provide additional system instructions to customize the agent's behavior
-})
-
 vim.g.atags_build_commands_list = {
   "[[ $PWD != $HOME ]] && cd " .. vim_started_in_dir,
   "[[ $PWD != $HOME ]] && ctags --exclude=pgdata --exclude=static --exclude='*.css' --exclude='*.pyx'  --exclude='.*' --exclude='*.sqlite*' --exclude=staticfiles --exclude='private-media' --exclude='*.sqlite*' --exclude=$HOME --exclude='*.html' --exclude='*.js' --exclude='*.pxd' --exclude='*.pxi' -R -f tags.tmp",
@@ -379,6 +359,7 @@ vim.cmd [[
   tnoremap <c-s-PageDown> <c-\><c-n>:bn<cr>
   tnoremap <c-s-PageUp> <c-\><c-n>:bp<cr>
 ]]
+vim.g.loaded_nvim_dir_plugin = 1
 
 -- Styling:
 -- vim.g.zenburn_transparent = 0
@@ -532,7 +513,8 @@ vim.g.ale_linters = {
     python = {'ruff'},
 }
 vim.g.ale_fixers = {
-    python = {'ruff', 'remove_trailing_lines', 'trim_whitespace'},
+  python = {'ruff', 'remove_trailing_lines', 'trim_whitespace'},
+  java = {},
 }
 vim.g.ale_fix_on_save = 1
 vim.g.ale_lint_on_text_changed = 'always'
@@ -548,8 +530,8 @@ vim.g.ale_c_cppcheck_options = '--std=c23'
 vim.g.ale_linters_ignore = {
   c = { 'clangcheck' },
   cpp = { 'clangcheck' },
+  java = { 'eclipselsp', 'checkstyle', 'pmd' },
 }
-
 
 if is_view then
   vim.keymap.set("n", "Q", "gq")
@@ -566,7 +548,7 @@ else
     -- Directory to install parsers and queries to (prepended to `runtimepath` to have priority)
     install_dir = vim.fn.stdpath('data') .. '/site',
 
-    ensure_installed = { "c", "cpp", "python", "lua", "javascript", "html", "htmldjango", "css", "json", "yaml", "go" },
+    ensure_installed = { "c", "cpp", "python", "lua", "javascript", "html", "htmldjango", "css", "json", "yaml", "go", "java" },
 
     -- Install parsers synchronously (only applied to `ensure_installed`)
     sync_install = false,
@@ -585,6 +567,7 @@ else
 
   -- require("CopilotChat").setup()
   -- Why YCM is so user unfiendly:
+  --[[
   vim.g.ycm_confirm_extra_conf = 0
   vim.g.ycm_collect_identifiers_from_tags_files = 1 -- Let YCM read tags from Ctags file
   vim.g.ycm_use_ultisnips_completer = 1 -- Default 1, just ensure
@@ -592,6 +575,7 @@ else
   vim.g.ycm_complete_in_comments = 1 -- Completion in comments
   vim.g.ycm_complete_in_strings = 1 -- Completion in string
   vim.g.ycm_global_ycm_extra_conf = "~/.vim/.ycm_c-c++_conf.py"
+  ]]
 end
 
 -- Cipboard for all operations

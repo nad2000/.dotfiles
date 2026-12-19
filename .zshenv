@@ -2,6 +2,20 @@
 [ -d "$HOME/.local/bin" ] && [[ "$PATH" == *"$HOME/.local/bin"* ]] || PATH="$HOME/.local/bin:$PATH"
 [ -d /usr/local/bin ] && [[ "$PATH" == *"/usr/local/bin"* ]] || PATH="/usr/local/bin:$PATH"
 
+# Java sucks
+if [ -d "/usr/lib/jvm/java-27-openjdk" ] && [ -z "$JAVA_HOME" ] ; then
+	alias jvim='NVIM_APPNAME=DieJava nvim'
+	alias javac='javac --enable-preview --release 27'
+	alias java='java --enable-preview'
+	export JDK_JAVA_OPTIONS="--enable-preview"
+	export JAVA_HOME=/usr/lib/jvm/java-27-openjdk
+	export PATH=$JAVA_HOME/bin:$PATH
+elif [ -d "/usr/lib/jvm/java-21-openjdk" ] && [ -z "$JAVA_HOME" ] ; then
+	alias jvim='NVIM_APPNAME=DieJava nvim'
+	export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
+	export PATH=$JAVA_HOME/bin:$PATH
+fi
+
 ## Local NVIM build:
 if [ -d "$HOME/nvim-linux-x86_64/bin" ] && [[ "$PATH" != *"$HOME/nvim-linux-x86_64/bin"* ]] ; then
 	PATH="$HOME/nvim-linux-x86_64/bin:$PATH"

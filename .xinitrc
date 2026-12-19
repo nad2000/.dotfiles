@@ -34,8 +34,9 @@ export XIM_PROGRAM=/usr/bin/fcitx5
 # # exec xterm -geometry 80x66+0+0 -name login
 
 # persistent setting of the keyboard layout:
-sudo localectl set-x11-keymap "us,ru,lv" "" ",phonetic_winkeys,apostrophe" grp:win_space_toggle
+## sudo localectl set-x11-keymap "us,ru,lv" "" ",phonetic_winkeys,apostrophe" grp:win_space_toggle
 # OR: setxkbmap -layout "us,ru,lv" -variant ",phonetic_winkeys,apostrophe" -option -option grp:win_space_toggle
+setxkbmap -layout "us,ru,lv" -variant ",phonetic_winkeys,apostrophe" -option -option grp:win_space_toggle
 
 xcompmgr &
 # launch the session, commands below this line will be ignored

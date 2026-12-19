@@ -114,5 +114,26 @@ SpacesInSquareBrackets: false
 Standard:        Cpp11
 TabWidth:        8
 UseTab:          Never
+---
+Language: Java
+BasedOnStyle: Google
+BreakBeforeBraces: Attach
+BinPackArguments: false
+BinPackParameters: false
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+MaxEmptyLinesToKeep: 1
+ColumnLimit: 120
+AllowShortFunctionsOnASingleLine: Inline
+// AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: WithoutElse
+// AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: true
+// AllowShortLoopsOnASingleLine: false
+AllowAllArgumentsOnNextLine: false
+AllowAllParametersOfDeclarationOnNextLine: false
+ContinuationIndentWidth: 4
+AlignAfterOpenBracket: BlockIndent
 ...
 

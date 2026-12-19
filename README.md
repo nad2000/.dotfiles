@@ -39,7 +39,7 @@ ln -f ~/.dotfiles/bibliography.bib
 # ln -sf ~/.dotfiles/.config/fontconfig/.fonts.conf ~/.config/fontconfig/.fonts.conf
 # ln -sf ~/.dotfiles/.config/Code/User/settings.json ~/.config/Code/User/settings.json
 # ln -sf ~/.dotfiles/.config/sxhkd ~/.config/
-# ln -sf ~/.dotfiles/.config/ptpython ~/.config/ptpython
+ln -s ~/.dotfiles/.config/ptpython ~/.config/ptpython
 # ln -sf ~/.dotfiles/.config/rofi ~/.config/rofi
 for file in $(ls -1 ~/.dotfiles/.config | grep -v nvim); do
   test ! -L "~/.config/$file" && rm -fr "~/.config/$file"
