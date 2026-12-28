@@ -31,6 +31,10 @@ SH_THEME="robbyrussell"
 # ZSH_THEME="agnoster"
 # ZSH_THEME="zenburn"
 HIST_STAMPS="yyyy-mm-dd"
+HISTSIZE=5000
+SAVEHIST=5000
+setopt SHARE_HISTORY
+
 plugins=(git)
 export LANG=en_NZ.UTF-8
 

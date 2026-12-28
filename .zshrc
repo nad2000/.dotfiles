@@ -126,10 +126,32 @@ export NODE_PATH="$NPM_PACKAGES/lib/node_modules:$NODE_PATH"
 [ -f /home/rcir178/.travis/travis.sh ] && source /home/rcir178/.travis/travis.sh
 
 [ -f ~/.aliases ] && source ~/.aliases
+. "$HOME/.config/laravel-cli/env.sh"
 
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+# FZF
+if which fzf &>/dev/null ; then
+  source <(fzf --zsh)
+elif [ -d ~/.fzf ] ; then
+  if [[ ! "$PATH" == */home/rcir178/.fzf/bin* ]]; then
+    PATH="$HOME/.fzf/bin:${PATH}"
+  fi
+  source <($HOME/.fzf/bin/fzf --zsh)
+fi
+
+eval "$(zoxide init zsh)"
+
+work() {
+  local dir name
+  dir=$(zoxide query -l | fzf --height 40% --reverse --select-1 --query "$*") || return
+  name=$(basename "$(dirname "$dir")")-$(basename "$dir")
+  name=${name//[.: ]/_}
+  if [ -n "$TMUX" ]; then
+    tmux has-session -t "=$name" 2>/dev/null || tmux new-session -d -s "$name" -c "$dir"
+    tmux switch-client -t "=$name"
+  else
+    tmux new-session -A -s "$name" -c "$dir"
+  fi
+}
 
 # VI mode
 export KEYTIMEOUT=1
@@ -138,13 +160,7 @@ bindkey -v
 # wikiman binding:
 [ -f /usr/share/wikiman ] && source /usr/share/wikiman/widgets/widget.zsh
 
-# FZF
-# [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
-if [ -d ~/.fzf ] ; then
-  if [[ ! "$PATH" == */home/rcir178/.fzf/bin* ]]; then
-    PATH="$HOME/.fzf/bin:${PATH}"
-  fi
-  source <($HOME/.fzf/bin/fzf --zsh)
-fi
 
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+#THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
+export SDKMAN_DIR="/home/rcir178/.sdkman"
+[[ -s "/home/rcir178/.sdkman/bin/sdkman-init.sh" ]] && source "/home/rcir178/.sdkman/bin/sdkman-init.sh"
