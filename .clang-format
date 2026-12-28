@@ -126,11 +126,11 @@ UseTab: Never
 MaxEmptyLinesToKeep: 1
 ColumnLimit: 120
 AllowShortFunctionsOnASingleLine: Inline
-// AllowShortFunctionsOnASingleLine: None
+# AllowShortFunctionsOnASingleLine: None
 AllowShortIfStatementsOnASingleLine: WithoutElse
-// AllowShortIfStatementsOnASingleLine: Never
+# AllowShortIfStatementsOnASingleLine: Never
 AllowShortLoopsOnASingleLine: true
-// AllowShortLoopsOnASingleLine: false
+# AllowShortLoopsOnASingleLine: false
 AllowAllArgumentsOnNextLine: false
 AllowAllParametersOfDeclarationOnNextLine: false
 ContinuationIndentWidth: 4

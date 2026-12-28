@@ -39,6 +39,9 @@ end
 vim.g.mapleader = " " -- ","
 -- vim.g.maplocalleader = "\\"
 
+vim.g.netrw_hide = 0
+vim.g.netrw_list_hide = ""
+
 -- Automatically save the session when leaving Vim
 vim_started_in_dir = vim.fn.getcwd()
 -- execute "autocmd! VimLeave * mksession!" . vim_started_in_dir . "/.session.vim"
@@ -195,27 +198,38 @@ Plug 'MeanderingProgrammer/render-markdown.nvim'
 
 -- Jave 
 Plug  'mfussenegger/nvim-jdtls'
+Plug 'hrsh7th/cmp-nvim-lsp' -- Connects jdtls to nvim-cmp
+Plug 'L3MON4D3/LuaSnip'     -- Required snippet engine
+Plug 'saadparwaiz1/cmp_luasnip'
+
 vim.call('plug#end')
 
 -- Enable built-in regex syntax highlighting (replaces Tree-sitter)
 vim.cmd('syntax enable')
 vim.cmd('filetype plugin indent on')
 local capabilities = require('cmp_nvim_lsp').default_capabilities()
-
 -- Configure jdtls with a unique workspace directory per praoject
 vim.lsp.config('jdtls', {
   cmd = { 'jdtls' },
   root_markers = { 'gradlew', 'settings.gradle', 'settings.gradle.kts', 'pom.xml', '.git' },
+  --[[
   on_attach = function(client, bufnr)
     client.server_capabilities.documentFormattingProvider = false
     client.server_capabilities.documentRangeFormattingProvider = false
     client.server_capabilities.documentOnTypeFormattingProvider = nil
   end,
+  ]]
   settings = {
     java = {
+      compiler = {
+        preview = {
+          enabled = true,
+        },
+      },
       configuration = {
         saveActions = {
-          organizeImports = false,
+          -- organizeImports = false,
+          organizeImports = true,
         },
         format = {
           enabled = false,
@@ -234,8 +248,39 @@ vim.lsp.config('jdtls', {
     },
   },
 })
-
 vim.lsp.enable('jdtls')
+
+local cmp = require('cmp')
+local luasnip = require('luasnip')
+cmp.setup({
+  snippet = {
+    expand = function(args)
+      luasnip.lsp_expand(args.body)
+    end,
+  },
+  mapping = cmp.mapping.preset.insert({
+    ['<C-Space>'] = cmp.mapping.complete(),
+    ['<C-e>'] = cmp.mapping.abort(),
+    ['<CR>'] = cmp.mapping.confirm({ select = true }), -- Accept completion
+    ['<Tab>'] = cmp.mapping(function(fallback)
+      if cmp.visible() then
+        cmp.select_next_item()
+      elseif luasnip.expand_or_jumpable() then
+        luasnip.expand_or_jump()
+      else
+        fallback()
+      end
+    end, { 'i', 's' }),
+  }),
+  sources = cmp.config.sources({
+    { name = 'nvim_lsp' }, -- Primary source for Java (jdtls)
+    { name = 'luasnip' },
+  }, {
+    { name = 'buffer' },
+    { name = 'path' },
+  })
+})
+
 
 -- 1. Initialize Mason to automatically manage clangd
 require('mason').setup()
@@ -315,10 +360,10 @@ require('conform').setup({
     end
 
     -- Optional: Always skip auto-formatting for C/C++ files
-    local ignore_filetypes = { c = true, cpp = true, java = false }
-    if ignore_filetypes[vim.bo[bufnr].filetype] then
-      return
-    end
+    -- local ignore_filetypes = { c = true, cpp = true, java = false }
+    -- if ignore_filetypes[vim.bo[bufnr].filetype] then
+    --   return
+    -- end
 
     return { timeout_ms = 500, lsp_format = "fallback" }
   end,
@@ -625,11 +670,12 @@ end
 
 -- Go to the last cursor location when a file is opened
 vim.api.nvim_create_autocmd("BufReadPost", {
+  group = vim.api.nvim_create_augroup("RestoreCursor", { clear = true }),
   callback = function()
-    local last_pos_line = vim.fn.line("''")
-    local total_lines = vim.fn.line("$")
-    if last_pos_line > 0 and last_pos_line <= total_lines then
-      vim.cmd("normal! g`\"")
+    local mark = vim.api.nvim_buf_get_mark(0, '"')
+    local lcount = vim.api.nvim_buf_line_count(0)
+    if mark[1] > 0 and mark[1] <= lcount and vim.bo.filetype ~= "gitcommit" then
+      pcall(vim.api.nvim_win_set_cursor, 0, mark)
     end
   end,
 })
